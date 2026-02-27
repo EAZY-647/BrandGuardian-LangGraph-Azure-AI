@@ -9,67 +9,6 @@ In industries such as healthcare, finance, and automotive, video advertisements 
 It functions as an autonomous AI auditor: it watches a video, reads the on-screen text, listens to the audio, and cross-references every claim against a vectorized legal knowledge base to generate a pass/fail compliance report.
 
 ## 2. System Architecture
-graph TD
-    %% Define Styles
-    classDef client fill:#f9f9f9,stroke:#333,stroke-width:2px;
-    classDef api fill:#e1f5fe,stroke:#01579b,stroke-width:2px;
-    classDef logic fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
-    classDef azure fill:#fff3e0,stroke:#ef6c00,stroke-width:2px;
-    classDef storage fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px;
-
-    %% Client Layer
-    subgraph Client_Layer [User Interaction]
-        Admin([Admin / Developer]):::client
-        User([End User / Client]):::client
-    end
-
-    %% API Layer
-    subgraph Entry_Points [Entry Points]
-        SetupScript[index_document.py<br/>KB Initialization]:::api
-        FastAPI[FastAPI Server<br/>server.py]:::api
-    end
-
-    %% Core Logic
-    subgraph Orchestration [LangGraph Agentic Workflow]
-        State[Shared State<br/>VideoAuditState]:::logic
-        IndexerNode[Indexer Node<br/>Video Processing]:::logic
-        AuditorNode[Auditor Node<br/>RAG & Reasoning]:::logic
-    end
-
-    %% Azure Services
-    subgraph Azure_Cloud [Azure Cloud Services]
-        VI[Azure Video Indexer<br/>OCR & Transcript]:::azure
-        AOAI[Azure OpenAI<br/>GPT-4o & Embeddings]:::azure
-        AISearch[(Azure AI Search<br/>Vector DB)]:::storage
-        Blob[(Azure Blob Storage<br/>Temp Video)]:::storage
-        AppInsights[Azure App Insights<br/>Monitoring]:::azure
-    end
-
-    %% Connections - Knowledge Base Setup
-    Admin -->|1. Upload PDFs| SetupScript
-    SetupScript -->|2. Chunk & Embed| AOAI
-    SetupScript -->|3. Index Vectors| AISearch
-
-    %% Connections - Audit Flow
-    User -->|4. POST /audit URL| FastAPI
-    FastAPI -->|5. Init Workflow| State
-    
-    State --> IndexerNode
-    IndexerNode -->|6. Download & Upload| Blob
-    IndexerNode -->|7. Extract Multimodal Data| VI
-    VI -.->|Return Transcript/OCR| IndexerNode
-    
-    IndexerNode --> AuditorNode
-    AuditorNode -->|8. Retrieve Rules| AISearch
-    AuditorNode -->|9. Reasoning Request| AOAI
-    AOAI -.->|Compliance Verdict| AuditorNode
-    
-    AuditorNode -->|10. Final Report| FastAPI
-    FastAPI -->|11. JSON Response| User
-
-    %% Observability Connections
-    FastAPI -.-> AppInsights
-    IndexerNode -.-> AppInsights
 
 The solution is architected as a **stateful Multi-Agent System** using LangGraph. It is not a linear script but a graph of decision-making nodes that share a common state.
 
